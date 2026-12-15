@@ -59,7 +59,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       {/* Overview */}
       <section className="bg-paper py-24 md:py-40">
-        <div className="frame grid gap-16 md:grid-cols-12">
+        <div className="frame grid gap-16 md:grid-cols-12 md:gap-x-6 lg:gap-x-16">
           <div className="md:col-span-3">
             <Eyebrow index="01">Overview</Eyebrow>
           </div>
@@ -117,7 +117,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       {/* Design & construction details */}
       <section className="bg-charcoal py-24 text-ivory md:py-36">
-        <div className="frame grid gap-16 md:grid-cols-12">
+        <div className="frame grid gap-16 md:grid-cols-12 md:gap-x-6 lg:gap-x-16">
           <div className="md:col-span-4">
             <Eyebrow index={p.film ? "03" : "02"} className="text-stone">
               Design &amp; construction

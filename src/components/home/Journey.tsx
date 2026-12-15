@@ -209,7 +209,8 @@ export function Journey() {
 
 
   return (
-    <section ref={section} id="journey" aria-label="A walk through the house" data-hero-dark className="relative bg-soot text-ivory">
+    <section ref={section} id="journey" aria-label="A walk through the house" data-hero-dark className="relative overflow-x-clip bg-soot text-ivory">
+      {/* overflow-x-clip above: the side panels slide in from off screen; clip (not hidden) keeps the sticky stage working on phones */}
       {/* ── Stage: pinned behind the text for the whole walk ── */}
       <div aria-hidden className="sticky top-0 -mb-[100svh] h-[100svh] overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={coverBox(set)}>
