@@ -1,0 +1,84 @@
+{
+  "count": 480,
+  "fps": 8,
+  "sets": {
+    "d": {
+      "width": 1920,
+      "height": 1080
+    },
+    "m": {
+      "width": 608,
+      "height": 1080
+    }
+  },
+  "cuts": [
+    31,
+    61,
+    75,
+    98,
+    128,
+    151,
+    182,
+    213,
+    244,
+    259,
+    289,
+    328,
+    358,
+    388,
+    418,
+    441
+  ],
+  "chapters": [
+    {
+      "id": "arrival",
+      "from": 0,
+      "to": 60
+    },
+    {
+      "id": "threshold",
+      "from": 61,
+      "to": 97
+    },
+    {
+      "id": "living",
+      "from": 98,
+      "to": 150
+    },
+    {
+      "id": "stair",
+      "from": 151,
+      "to": 212
+    },
+    {
+      "id": "kitchen",
+      "from": 213,
+      "to": 258
+    },
+    {
+      "id": "atrium",
+      "from": 259,
+      "to": 327
+    },
+    {
+      "id": "private",
+      "from": 328,
+      "to": 357
+    },
+    {
+      "id": "stone",
+      "from": 358,
+      "to": 387
+    },
+    {
+      "id": "courtyard",
+      "from": 388,
+      "to": 440
+    },
+    {
+      "id": "dusk",
+      "from": 441,
+      "to": 479
+    }
+  ]
+}
