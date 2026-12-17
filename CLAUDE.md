@@ -302,11 +302,12 @@ The homepage opens with one continuous walk through a house, played by **HyperFr
 **Rebuilding the frames (new or real footage)**
 ```bash
 # pick shots per room in scripts/build-journey.mjs (CHAPTERS, in source-video seconds), then
-node scripts/build-journey.mjs --video "path/to/walkthrough.mp4" --offset 34
+node scripts/build-journey.mjs --video "D:/Websites/MV/Frames video/new sample video.mp4" --offset 0
+node scripts/build-journey.mjs --encode-only   # re-encode the WebP sets from the saved masters (e.g. after changing quality)
 ```
-The script decodes each chosen shot straight from the video and **enhances** it: temporal denoise (`hqdn3d`, warmed up on the 6 frames before the shot), deblocking, Lanczos upscale to 1920×1080, contrast-adaptive sharpening (`cas`) plus a light unsharp mask, and a touch of contrast/saturation. It keeps every 3rd frame, trims frames next to cuts, saves the enhanced masters as JPEGs (`--masters`, default `journey-enhanced/` next to the video), and writes `public/journey/frames/{d,m}/####.webp`, `manifest.js`, `poster.webp` and `src/lib/journey.manifest.json`. With real high-resolution footage, drop the upscale and lower the sharpening. Shot times came from ffmpeg scene detection (`select='gt(scene,0.25)'`). Avoid shots with burned-in social icons.
+The script decodes each chosen shot straight from the video and **enhances** it: a crop that leaves out the burned-in logo in the top-right corner (`crop=1092:614:0:53`), temporal denoise (`hqdn3d`, warmed up on the 6 frames before the shot), non-local-means denoise (`nlmeans`) for compression blotches, strong deblocking, Lanczos upscale to 1920×1080, contrast-adaptive sharpening (`cas`) plus a light unsharp mask, and a touch of contrast/saturation. WebP quality is 70 (desktop) / 74 (phone): at 100% it looks the same as 80 and is ~30% smaller. It keeps every 3rd frame, trims frames next to cuts, saves the enhanced masters as JPEGs (`--masters`, default `journey-enhanced/` next to the video), and writes `public/journey/frames/{d,m}/####.webp`, `manifest.js`, `poster.webp` and `src/lib/journey.manifest.json`. With real high-resolution footage, drop the upscale and lower the sharpening. Shot times came from ffmpeg scene detection (`select='gt(scene,0.25)'`). Avoid shots with burned-in social icons.
 
-**Current asset: SAMPLE ONLY.** The frames come from `D:/Websites/MV/Frames video/sample video.mp4`, a third-party house tour (GreenStone watermark, credits to another videographer). It is **not Moten Villas work and must be replaced before launch.** All 15,837 frames after 34 s are in `D:/Websites/MV/Frames video/frames-from-34s/`; the web sequence uses 480 of them across 17 shots (≈15 MB desktop, ≈7.6 MB mobile).
+**Current asset: Moten Villas' own house film** (`D:/Websites/MV/Frames video/new sample video.mp4`, 1280×720, 24 fps, ~1.2 Mbps, 97 shots of ~2 s). The web sequence uses 454 frames from 29 shots (≈23 MB desktop, ≈9.8 MB phone); masters are in `journey-enhanced-moten/` next to the video. Left out on purpose: the founder's walk-through (shots 89–95, **no person may appear in the journey**), the logo title cards and the split screens; every kept frame was checked by eye. The film is brighter than the old sample, so `Journey.tsx` adds a light overall dim (10% desktop, 35% phones) and equal side scrims for legible text. The earlier third-party sample (`sample video.mp4`, GreenStone) is no longer used.
 
 ---
 
@@ -315,7 +316,7 @@ The script decodes each chosen shot straight from the video and **enhances** it:
 - [ ] **Projects:** all 8 in `content.ts` are invented stand-ins (names, locations, summaries), now shown **without** a "Demonstration" label. Year, plot and status are omitted and hidden when empty. Shared detail copy is `projectDetails` (PROPOSED).
 > **Note (Dec 2026):** at the client's request, visible placeholder badges and notices were removed from the site. The items below are still placeholders in the data, but **nothing on screen marks them any more**, so track them here.
 
-- [ ] **Homepage journey footage:** a third-party sample walkthrough (GreenStone watermark). Replace with Moten Villas footage and rebuild (Section 9).
+- [x] **Homepage journey footage:** now built from Moten Villas' own house film (Section 9). If higher-resolution source footage exists, rebuild from it with less sharpening.
 - [ ] **Project films:** each demo project shows a channel film. Swap `film` in `content.ts` once real projects and their films are matched.
 - [ ] **Photography:** replace Unsplash stand-ins with real Moten Villas photography (`images.ts`).
 - [ ] **Logo:** currently the PNG mark hot-linked from motenvillas.com (`Logo.tsx` → `MARK_SRC`). Get an **SVG** from the client and store it locally.

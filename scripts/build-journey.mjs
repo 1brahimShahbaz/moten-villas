@@ -2,16 +2,19 @@
 /**
  * BUILD THE HOMEPAGE JOURNEY (frame sequence for the HyperFrames composition)
  * ─────────────────────────────────────────────────────────────────────────
- * Input: the walkthrough video. Frames are counted from --offset seconds
- * (frame 0 = the first frame at 34 s, the same numbering as a full
- * extraction with `ffmpeg -ss 34 … f_%05d.jpg`).
+ * Input: the walkthrough video (currently Moten Villas' own house film,
+ * "new sample video.mp4": 1280×720, 24 fps, ~1.2 Mbps). Frames are counted
+ * from --offset seconds (0 for this film).
  *
  * 1. ENHANCE: each chosen shot is decoded straight from the video (no
- *    intermediate JPEGs) and run through: temporal denoise (hqdn3d, using
- *    the frames before it), deblocking, Lanczos upscale to 1920×1080,
- *    contrast-adaptive sharpening (cas) plus a light unsharp mask, and a
- *    touch of contrast/saturation. Enhanced masters are written as
- *    high-quality JPEGs to --masters.
+ *    intermediate JPEGs) and run through: a crop that leaves out the
+ *    burned-in logo in the top-right corner (x ≥ 1092; 1092×614 keeps
+ *    16:9), temporal denoise (hqdn3d, using the frames before it),
+ *    non-local-means denoise for the compression blotches, strong
+ *    deblocking, Lanczos upscale to 1920×1080, contrast-adaptive
+ *    sharpening (cas) plus a light unsharp mask, and a touch of
+ *    contrast/saturation. Enhanced masters are written as high-quality
+ *    JPEGs to --masters.
  * 2. ENCODE: two WebP sets for the web, in public/journey/frames/:
  *      d/  1920×1080 landscape (desktop, landscape tablets)
  *      m/   608×1080 centre crop, portrait (phones, portrait tablets)
@@ -22,7 +25,8 @@
  * seconds. Within a shot every STEP-th frame is kept.
  *
  * Usage:
- *   node scripts/build-journey.mjs --video "D:/Websites/MV/Frames video/sample video.mp4" --offset 34
+ *   node scripts/build-journey.mjs --video "D:/Websites/MV/Frames video/new sample video.mp4" --offset 0
+ *   node scripts/build-journey.mjs --encode-only     (re-encode WebP from the saved masters)
  *   node scripts/build-journey.mjs --manifest-only   (rewrite manifests, keep frames)
  */
 import { execFileSync } from "node:child_process";
@@ -36,16 +40,18 @@ const arg = (name, fallback) => {
   return i > -1 ? process.argv[i + 1] : fallback;
 };
 
-const VIDEO = arg("video", path.resolve(root, "../Frames video/sample video.mp4"));
-const MASTERS = arg("masters", path.resolve(path.dirname(VIDEO), "journey-enhanced"));
-const OFFSET = Number(arg("offset", "34")); // seconds into the video where frame 0 is
+const VIDEO = arg("video", path.resolve(root, "../Frames video/new sample video.mp4"));
+const MASTERS = arg("masters", path.resolve(path.dirname(VIDEO), "journey-enhanced-moten"));
+const OFFSET = Number(arg("offset", "0")); // seconds into the video where frame 0 is
 const PAD = 6; // frames decoded before each shot so the temporal denoiser is warmed up
 const ENHANCE = [
-  "hqdn3d=1.4:1.4:4.5:4.5",
-  "deblock=filter=weak:block=8",
+  "crop=1092:614:0:53", // leaves out the corner logo (x 1092–1260, y 22–135 in the 1280×720 source)
+  "hqdn3d=1.2:1.2:5:5",
+  "nlmeans=s=2.2:p=7:pc=5:r=11:rc=9",
+  "deblock=filter=strong:block=8",
   "scale=1920:1080:flags=lanczos",
-  "cas=strength=0.75",
-  "unsharp=5:5:0.25:5:5:0",
+  "cas=strength=0.6",
+  "unsharp=5:5:0.35:5:5:0",
   "eq=contrast=1.035:saturation=1.045",
 ].join(",");
 const SOURCE_FPS = 24;
@@ -53,23 +59,29 @@ const STEP = 3; // keep every 3rd frame → 8 frames per second of footage
 const TRIM = 3; // drop frames next to each cut
 const SEQ_FPS = SOURCE_FPS / STEP;
 
-/** Chapters → shots [start, end] in source-video seconds (from scene detection). */
+/**
+ * Chapters → shots [start, end] in source-video seconds (scene detection at
+ * 0.25, checked by eye). Left out on purpose: the founder's walk-through
+ * (89–95, a person in frame), the logo title cards (0–1, 96) and the split
+ * screens (2–4, 87). Shots 10, 82 and 86 contain a second cut or dissolve,
+ * so only their clean part is used. Every kept frame was checked for people.
+ */
 const CHAPTERS = [
-  { id: "arrival", shots: [[53.75, 57.75], [72.75, 76.71]] },
-  { id: "threshold", shots: [[82.75, 84.71], [100.75, 103.83]] },
-  { id: "living", shots: [[109.79, 113.71], [113.71, 116.75]] },
-  { id: "stair", shots: [[125.75, 129.75], [129.75, 133.75]] },
-  { id: "kitchen", shots: [[183.79, 187.83], [187.83, 189.88]] },
-  { id: "atrium", shots: [[235.83, 239.83], [246.83, 251.88]] },
-  { id: "private", shots: [[381.96, 385.96]] },
-  { id: "stone", shots: [[420.92, 424.92]] },
-  { id: "courtyard", shots: [[592.04, 595.96], [595.96, 599.0]] },
-  { id: "dusk", shots: [[638.96, 644.0]] },
+  { id: "arrival", shots: [[8.917, 11.125], [13.25, 15.375]] }, // facade at dusk, side elevation
+  { id: "threshold", shots: [[11.125, 13.25], [19.7, 21.5], [22.0, 23.875]] }, // entrance steps, front door, foyer
+  { id: "living", shots: [[26.0, 28.167], [30.292, 32.417], [32.417, 34.542]] }, // lounges
+  { id: "stair", shots: [[172.0, 174.083], [151.458, 152.542], [137.5, 139.708]] }, // stair + planted void, glass stair
+  { id: "kitchen", shots: [[38.958, 41.167], [41.167, 43.208], [43.208, 45.333]] }, // dining, island, joinery wall
+  { id: "atrium", shots: [[148.333, 150.375], [150.375, 151.458], [195.45, 198.79], [225.625, 228.875]] }, // ring pendants, void, chandelier
+  { id: "private", shots: [[47.5, 49.625], [184.75, 186.792], [188.833, 190.875]] }, // bedrooms
+  { id: "stone", shots: [[180.5, 182.708], [111.667, 113.792], [118.167, 120.5]] }, // marble shower, bath
+  { id: "courtyard", shots: [[15.375, 17.5], [109.542, 111.667], [153.625, 154.708]] }, // garden, lawn, courtyard
+  { id: "dusk", shots: [[206.375, 208.625], [208.65, 210.55], [214.958, 217.042]] }, // night facade and aerials
 ];
 
 const SETS = [
-  { key: "d", width: 1920, height: 1080, vf: "null", quality: 80 },
-  { key: "m", width: 608, height: 1080, vf: "crop=608:1080:656:0", quality: 82 },
+  { key: "d", width: 1920, height: 1080, vf: "null", quality: 70 },
+  { key: "m", width: 608, height: 1080, vf: "crop=608:1080:656:0", quality: 74 },
 ];
 
 const outDir = path.join(root, "public/journey");
@@ -95,6 +107,7 @@ const chapters = CHAPTERS.map((c) => {
 });
 
 const MANIFEST_ONLY = process.argv.includes("--manifest-only");
+const ENCODE_ONLY = process.argv.includes("--encode-only");
 
 if (!MANIFEST_ONLY) {
   if (!fs.existsSync(VIDEO)) {
@@ -103,6 +116,7 @@ if (!MANIFEST_ONLY) {
   }
 
   // 1. Enhance the chosen frames, shot by shot, straight from the video.
+  if (!ENCODE_ONLY) {
   fs.rmSync(MASTERS, { recursive: true, force: true });
   fs.mkdirSync(MASTERS, { recursive: true });
   for (const { n0, keep, at } of plan) {
@@ -119,6 +133,7 @@ if (!MANIFEST_ONLY) {
   const made = fs.readdirSync(MASTERS).filter((f) => f.endsWith(".jpg")).length;
   if (made !== total) throw new Error(`Expected ${total} enhanced frames, got ${made}`);
   console.log(`enhanced masters: ${made} frames → ${MASTERS}`);
+  }
 
   // 2. Encode each web set as numbered WebP files.
   fs.mkdirSync(outDir, { recursive: true });

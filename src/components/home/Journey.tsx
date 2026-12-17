@@ -219,12 +219,15 @@ export function Journey() {
           <div ref={host} className={`absolute inset-0 transition-opacity duration-1000 ease-[var(--ease-arch)] ${live ? "opacity-100" : "opacity-0"}`} />
         </div>
 
-        {/* Tonal overlays: legible text on both sides, architecture clear in the middle */}
+        {/* Tonal overlays: legible text on both sides, architecture clear in the middle.
+            The real footage is bright (white curtains, pale walls), so there is also a light
+            overall dim, stronger on phones where the text spans the full width. */}
         <div className="grain pointer-events-none absolute inset-0" />
+        <div className="pointer-events-none absolute inset-0 bg-soot/10 max-md:bg-soot/35" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-soot/70 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-soot/80 via-soot/25 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-[60%] bg-gradient-to-r from-soot/65 via-soot/20 to-transparent md:w-[45%]" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-[45%] bg-gradient-to-l from-soot/55 via-soot/15 to-transparent max-md:hidden" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-[85%] bg-gradient-to-r from-soot/75 via-soot/35 to-transparent md:w-[50%]" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[50%] bg-gradient-to-l from-soot/75 via-soot/35 to-transparent max-md:hidden" />
 
         {/* Where we are in the house */}
         {/* Centred, so it never sits under the side panels */}
@@ -287,7 +290,7 @@ export function Journey() {
               <div
                 data-journey-panel
                 data-side={right ? "right" : "left"}
-                className={`w-full max-w-[30rem] will-change-[transform,opacity] [text-shadow:0_1px_24px_rgb(18_17_16/0.45)] ${right ? "ml-auto md:mr-[4vw]" : "md:ml-[2vw]"}`}
+                className={`w-full max-w-[30rem] will-change-[transform,opacity] [text-shadow:0_1px_2px_rgb(18_17_16/0.4),0_1px_24px_rgb(18_17_16/0.55)] ${right ? "ml-auto md:mr-[4vw]" : "md:ml-[2vw]"}`}
               >
                 <p className="eyebrow flex items-center gap-4 text-stone">
                   <span className="tabular-nums">{String(n + 2).padStart(2, "0")}</span>
