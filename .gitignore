@@ -1,5 +1,6 @@
+# Root of the Moten Villas monorepo. Each app also has its own .gitignore.
 node_modules
-.next
-out
-*.tsbuildinfo
 .env*
+!.env.example
+.DS_Store
+Thumbs.db

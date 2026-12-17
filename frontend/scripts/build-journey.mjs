@@ -40,7 +40,7 @@ const arg = (name, fallback) => {
   return i > -1 ? process.argv[i + 1] : fallback;
 };
 
-const VIDEO = arg("video", path.resolve(root, "../Frames video/new sample video.mp4"));
+const VIDEO = arg("video", path.resolve(root, "../../Frames video/new sample video.mp4"));
 const MASTERS = arg("masters", path.resolve(path.dirname(VIDEO), "journey-enhanced-moten"));
 const OFFSET = Number(arg("offset", "0")); // seconds into the video where frame 0 is
 const PAD = 6; // frames decoded before each shot so the temporal denoiser is warmed up
